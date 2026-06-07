@@ -1,0 +1,9 @@
+*.json
+*.log
+__pycache__/
+.DS_Store
+*.pyc
+daily_picks/
+invest_daily_picks/
+node_modules/
+.env

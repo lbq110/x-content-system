@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Top 10 推荐 — 选一个模仿</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, sans-serif; background:#0a0a0a; color:#e0e0e0; padding:20px; }
+h1 { font-size:22px; color:#fff; margin-bottom:6px; }
+.subtitle { font-size:13px; color:#666; margin-bottom:24px; }
+
+.card {
+  background:#161616; border:1px solid #2a2a2a; border-radius:12px;
+  margin-bottom:24px; overflow:hidden; transition:border-color 0.2s;
+}
+.card:hover { border-color:#6366f1; }
+
+.card-top {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:14px 18px 8px;
+}
+.card-rank {
+  font-size:28px; font-weight:800; color:#6366f1;
+}
+.card-meta { text-align:right; font-size:12px; color:#888; }
+.card-meta .likes { color:#f43f5e; font-size:14px; font-weight:600; }
+.card-meta .author { color:#6366f1; }
+
+.card-title {
+  padding:0 18px 10px; font-size:15px; font-weight:600; color:#fff; line-height:1.4;
+}
+
+.card-text {
+  padding:0 18px 12px; font-size:13px; color:#aaa; line-height:1.5;
+  white-space:pre-wrap; word-break:break-word;
+  max-height:100px; overflow:hidden; position:relative;
+}
+.card-text.expanded { max-height:none; }
+
+.expand-btn {
+  display:block; margin:0 18px 8px; font-size:12px; color:#6366f1;
+  background:none; border:none; cursor:pointer; padding:0;
+}
+
+.embed-container {
+  padding:8px 18px 14px;
+  min-height: 200px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.embed-container > * {
+  max-width: 100% !important;
+}
+
+.tags {
+  padding:0 18px 14px; display:flex; gap:6px; flex-wrap:wrap;
+}
+.tag { font-size:10px; padding:3px 8px; border-radius:4px; background:#222; color:#888; }
+.tag-video { background:#f59e0b22; color:#f59e0b; }
+.tag-photo { background:#10b98122; color:#10b981; }
+.tag-tutorial { background:#a78bfa33; color:#a78bfa; }
+.tag-prompt { background:#f472b622; color:#f472b6; }
+
+.card-actions {
+  padding:10px 18px 14px; display:flex; gap:10px; align-items:center;
+}
+.btn-select {
+  padding:8px 20px; background:#6366f1; color:#fff; border:none;
+  border-radius:6px; font-size:13px; font-weight:600; cursor:pointer;
+}
+.btn-select:hover { background:#4f46e5; }
+.btn-view {
+  padding:8px 16px; background:none; color:#6366f1; border:1px solid #6366f1;
+  border-radius:6px; font-size:13px; cursor:pointer; text-decoration:none;
+}
+.btn-view:hover { background:#6366f122; }
+</style>
+</head>
+<body>
+
+<div style="display:flex; align-items:center; gap:16px; margin-bottom:6px;">
+  <h1>Top 10 每日精选</h1>
+  <input type="date" id="datePicker" style="background:#222; color:#e0e0e0; border:1px solid #444; border-radius:6px; padding:6px 10px; font-size:14px;">
+  <span id="dateStatus" style="font-size:12px; color:#666;"></span>
+</div>
+<p class="subtitle">按"可复制性 × 互动量"综合排序 — 选一个，我帮你走完全流程</p>
+
+<div id="cards"></div>
+
+<script>
+var picks = null;
+var datePicker = document.getElementById('datePicker');
+var dateStatus = document.getElementById('dateStatus');
+
+// Set today as default
+var today = new Date().toISOString().split('T')[0];
+datePicker.value = today;
+
+function loadDate(dateStr) {
+  var jsonFile = 'daily_picks/picks_' + dateStr + '.json';
+  dateStatus.textContent = 'Loading...';
+  document.getElementById('cards').textContent = '';
+
+  fetch(jsonFile)
+    .then(function(r) {
+      if (!r.ok) throw new Error('No data');
+      return r.json();
+    })
+    .then(function(data) {
+      picks = data.top10 || data;
+      dateStatus.textContent = (data.total_scanned || data.total || picks.length) + ' tweets scanned';
+      renderCards();
+      loadEmbeds();
+    })
+    .catch(function() {
+      // Fallback to gallery_picks_clean.json
+      fetch('gallery_picks_clean.json')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          picks = data;
+          dateStatus.textContent = 'Showing latest (no data for ' + dateStr + ')';
+          renderCards();
+          loadEmbeds();
+        });
+    });
+}
+
+datePicker.addEventListener('change', function() {
+  loadDate(this.value);
+});
+
+loadDate(today);
+
+var descriptions = [
+  "UGC 网红 Vlog 视频 — 写实风 influencer 自拍视频，15秒完整叙事",
+  "完整工作流演示 — Midjourney 角色设计 → GPT 角色表 → 分镜 → Seedance 视频",
+  "FACS 表情控制网格 — 用心理学 AU 代码精确控制 AI 角色的面部表情",
+  "内衣套装提案板 — 模特上身效果 + 手写种草笔记 + 外搭建议一体化",
+  "原创角色生成器 — 一条 Prompt 生成独特角色，摆脱千篇一律的 AI 脸",
+  "分镜板完整案例 — 带角色参考的 12 面板分镜 + Seedance 视频生成",
+  "情绪对峙场景 — Valence-Arousal 心理学模型 + FACS 双控角色情绪",
+  "女性写真导演 Skill — 填少量参数自动生成完整摄影级提示词",
+  "鲜果电商品牌全套 — 从 0 到 1：品牌视觉/IP/包装/详情页/开箱体验",
+  "20 城市 10 秒环球旅拍 — Gemini Omni 一条 prompt 出自拍环球旅行视频",
+];
+
+function renderCards() {
+  var container = document.getElementById('cards');
+
+  picks.forEach(function(p, idx) {
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'card-' + idx;
+
+    // Top section
+    var top = document.createElement('div');
+    top.className = 'card-top';
+
+    var rank = document.createElement('div');
+    rank.className = 'card-rank';
+    rank.textContent = '#' + (idx + 1);
+
+    var meta = document.createElement('div');
+    meta.className = 'card-meta';
+
+    var authorLine = document.createElement('div');
+    authorLine.className = 'author';
+    authorLine.textContent = '@' + p.handle + ' (' + p.blogger_score + '分)';
+
+    var likesLine = document.createElement('div');
+    likesLine.className = 'likes';
+    likesLine.textContent = '♥ ' + p.likes.toLocaleString();
+
+    meta.appendChild(authorLine);
+    meta.appendChild(likesLine);
+    top.appendChild(rank);
+    top.appendChild(meta);
+    card.appendChild(top);
+
+    // Title — auto-generate from content
+    var title = document.createElement('div');
+    title.className = 'card-title';
+    var autoTitle = descriptions[idx] || '';
+    if (!autoTitle) {
+      var firstLine = p.text.split('\n')[0].replace(/https?:\/\/\S+/g, '').trim();
+      autoTitle = firstLine.substring(0, 80);
+    }
+    title.textContent = autoTitle;
+    card.appendChild(title);
+
+    // Tweet Embed — shows images/videos inline
+    var embedDiv = document.createElement('div');
+    embedDiv.className = 'embed-container';
+    embedDiv.id = 'embed-' + idx;
+    card.appendChild(embedDiv);
+
+    // Text preview (collapsed by default since embed shows content)
+    var textDiv = document.createElement('div');
+    textDiv.className = 'card-text';
+    textDiv.id = 'text-' + idx;
+    textDiv.textContent = p.text;
+    card.appendChild(textDiv);
+
+    if (p.text.length > 150) {
+      var btn = document.createElement('button');
+      btn.className = 'expand-btn';
+      btn.textContent = '展开全文';
+      btn.addEventListener('click', (function(i) {
+        return function() {
+          var el = document.getElementById('text-' + i);
+          el.classList.toggle('expanded');
+          this.textContent = el.classList.contains('expanded') ? '收起' : '展开全文';
+        };
+      })(idx));
+      card.appendChild(btn);
+    }
+
+    // Tags
+    var tagsDiv = document.createElement('div');
+    tagsDiv.className = 'tags';
+
+    if (p.has_video) { addTag(tagsDiv, 'VIDEO', 'tag-video'); }
+    if (p.has_photo) { addTag(tagsDiv, 'PHOTO', 'tag-photo'); }
+    if (p.is_tutorial) { addTag(tagsDiv, '教程', 'tag-tutorial'); }
+    if (p.has_prompt) { addTag(tagsDiv, '提示词', 'tag-prompt'); }
+    p.tags.forEach(function(t) { addTag(tagsDiv, t, ''); });
+    card.appendChild(tagsDiv);
+
+    // Actions
+    var actions = document.createElement('div');
+    actions.className = 'card-actions';
+
+    var selectBtn = document.createElement('button');
+    selectBtn.className = 'btn-select';
+    selectBtn.textContent = '选这个模仿';
+    selectBtn.addEventListener('click', (function(i) {
+      return function() {
+        alert('已选择 #' + (i+1) + '！回到 Claude Code 告诉我编号即可。');
+      };
+    })(idx));
+
+    var viewLink = document.createElement('a');
+    viewLink.className = 'btn-view';
+    viewLink.href = p.url;
+    viewLink.target = '_blank';
+    viewLink.rel = 'noopener';
+    viewLink.textContent = '在 X 上查看原帖 →';
+
+    actions.appendChild(selectBtn);
+    actions.appendChild(viewLink);
+    card.appendChild(actions);
+
+    container.appendChild(card);
+  });
+}
+
+function addTag(parent, text, cls) {
+  var tag = document.createElement('span');
+  tag.className = 'tag' + (cls ? ' ' + cls : '');
+  tag.textContent = text;
+  parent.appendChild(tag);
+}
+
+function extractTweetId(url) {
+  if (!url) return null;
+  var parts = url.replace(/\/$/, '').split('/');
+  var last = parts[parts.length - 1];
+  if (last && /^\d+$/.test(last)) return last;
+  return null;
+}
+
+function loadEmbeds() {
+  // Remove old twitter widgets script if reloading
+  var oldScripts = document.querySelectorAll('script[src*="platform.twitter.com"]');
+  oldScripts.forEach(function(s) { s.remove(); });
+  if (window.twttr) { delete window.twttr; }
+
+  var script = document.createElement('script');
+  script.src = 'https://platform.twitter.com/widgets.js';
+  script.charset = 'utf-8';
+  script.async = true;
+  script.onload = function() {
+    picks.forEach(function(p, idx) {
+      var container = document.getElementById('embed-' + idx);
+      if (!container) return;
+
+      var tweetId = p.tweet_id || extractTweetId(p.url);
+      if (!tweetId) return;
+
+      if (window.twttr && window.twttr.widgets) {
+        window.twttr.widgets.createTweet(
+          tweetId,
+          container,
+          {
+            theme: 'dark',
+            width: 550,
+            conversation: 'none',
+            cards: 'visible',
+            dnt: true
+          }
+        );
+      }
+    });
+  };
+  document.head.appendChild(script);
+}
+</script>
+</body>
+</html>

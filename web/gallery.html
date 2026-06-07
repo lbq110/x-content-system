@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 视频图文灵感库</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, 'Segoe UI', sans-serif; background:#0f0f0f; color:#e0e0e0; }
+
+.header {
+  position:sticky; top:0; z-index:100; background:#1a1a1a; border-bottom:1px solid #333;
+  padding:12px 20px;
+}
+.header h1 { font-size:18px; margin-bottom:10px; color:#fff; }
+.filters { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.filters select, .filters input {
+  background:#2a2a2a; color:#e0e0e0; border:1px solid #444; border-radius:6px;
+  padding:6px 10px; font-size:13px; outline:none;
+}
+.filters select:focus, .filters input:focus { border-color:#6366f1; }
+.filters label { font-size:12px; color:#888; margin-right:2px; }
+
+.stats {
+  padding:8px 20px; background:#1a1a1a; border-bottom:1px solid #222;
+  font-size:12px; color:#666;
+}
+
+.grid {
+  display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr));
+  gap:12px; padding:16px;
+}
+
+.card {
+  background:#1e1e1e; border-radius:10px; border:1px solid #2a2a2a;
+  overflow:hidden; transition:border-color 0.2s, transform 0.2s;
+  position:relative;
+}
+.card:hover { border-color:#6366f1; transform:translateY(-2px); }
+.card.has-video { border-left:3px solid #f59e0b; }
+.card.has-photo { border-left:3px solid #10b981; }
+
+.card-header {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 12px 6px; font-size:12px;
+}
+.card-author { font-weight:600; color:#6366f1; }
+.card-meta { display:flex; gap:8px; color:#666; font-size:11px; }
+.card-meta .likes { color:#f43f5e; }
+.type-badge {
+  padding:1px 6px; border-radius:3px; font-size:10px; font-weight:600;
+}
+.type-video { background:#f59e0b22; color:#f59e0b; }
+.type-photo { background:#10b98122; color:#10b981; }
+.type-text { background:#6366f122; color:#6366f1; }
+.badge-tutorial { background:#a78bfa33; color:#a78bfa; }
+.badge-prompt { background:#f472b622; color:#f472b6; }
+
+.card.is-tutorial { border-top:2px solid #a78bfa; }
+.card.has-prompt { border-top:2px solid #f472b6; }
+.card.is-tutorial.has-prompt { border-top:2px solid; border-image:linear-gradient(90deg, #a78bfa, #f472b6) 1; }
+
+.card-body { padding:6px 12px 10px; }
+.card-text {
+  font-size:13px; line-height:1.5; color:#ccc;
+  max-height:120px; overflow:hidden; position:relative;
+  white-space: pre-wrap; word-break: break-word;
+}
+.card-text.expanded { max-height:none; }
+
+.card-tags { padding:6px 12px 10px; display:flex; gap:4px; flex-wrap:wrap; }
+.tag {
+  font-size:10px; padding:2px 6px; border-radius:3px;
+  background:#2a2a2a; color:#888;
+}
+
+.card-footer {
+  padding:6px 12px 10px; display:flex; justify-content:space-between; align-items:center;
+}
+.card-footer a {
+  font-size:11px; color:#6366f1; text-decoration:none;
+  padding:3px 8px; border:1px solid #6366f1; border-radius:4px;
+}
+.card-footer a:hover { background:#6366f122; }
+.card-footer .score { font-size:11px; color:#666; }
+
+.expand-btn {
+  font-size:11px; color:#6366f1; cursor:pointer; padding:2px 8px;
+  background:none; border:none; margin-top:4px;
+}
+
+.load-more {
+  display:block; margin:20px auto; padding:10px 30px;
+  background:#6366f1; color:#fff; border:none; border-radius:8px;
+  font-size:14px; cursor:pointer;
+}
+.load-more:hover { background:#4f46e5; }
+
+.empty { text-align:center; padding:60px; color:#666; font-size:16px; }
+
+.lang-zh { border-right:2px solid #ef4444; }
+.lang-en { border-right:2px solid #3b82f6; }
+.lang-ja { border-right:2px solid #8b5cf6; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>AI 视频图文灵感库 <span style="font-size:12px;color:#666">— 14 个博主 1264 条精选</span></h1>
+  <div class="filters">
+    <label>博主:</label>
+    <select id="filterAuthor"><option value="">全部博主</option></select>
+
+    <label>类型:</label>
+    <select id="filterMedia">
+      <option value="">全部</option>
+      <option value="video">视频</option>
+      <option value="photo">图片</option>
+      <option value="text">纯文字</option>
+    </select>
+
+    <label>方向:</label>
+    <select id="filterCat">
+      <option value="">全部</option>
+      <option value="图片">图片创作</option>
+      <option value="视频">视频创作</option>
+      <option value="工具">工具/Skill</option>
+      <option value="趋势">趋势</option>
+    </select>
+
+    <label>语言:</label>
+    <select id="filterLang">
+      <option value="">全部</option>
+      <option value="中文">中文</option>
+      <option value="英语">英语</option>
+      <option value="日语">日语</option>
+    </select>
+
+    <label>最低赞:</label>
+    <input id="filterLikes" type="number" value="50" min="0" style="width:70px">
+
+    <label>搜索:</label>
+    <input id="filterSearch" type="text" placeholder="关键词..." style="width:140px">
+
+    <label>标记:</label>
+    <select id="filterFlag">
+      <option value="">全部</option>
+      <option value="tutorial">教程/步骤</option>
+      <option value="prompt">含完整提示词</option>
+      <option value="both">教程+提示词</option>
+    </select>
+
+    <select id="sortBy">
+      <option value="likes">按赞数排序</option>
+      <option value="date">按时间排序</option>
+      <option value="score">按博主评分排序</option>
+    </select>
+  </div>
+</div>
+
+<div class="stats" id="stats"></div>
+<div class="grid" id="grid"></div>
+<button class="load-more" id="loadMore">加载更多</button>
+
+<script>
+let allData = [];
+let filtered = [];
+let page = 0;
+const PAGE_SIZE = 40;
+
+document.getElementById('loadMore').addEventListener('click', loadMore);
+
+fetch('gallery_data.json')
+  .then(r => r.json())
+  .then(data => {
+    allData = data;
+    populateAuthors();
+    applyFilters();
+  });
+
+function populateAuthors() {
+  const authors = [...new Set(allData.map(d => d.handle))].sort();
+  const sel = document.getElementById('filterAuthor');
+  authors.forEach(a => {
+    const item = allData.find(d => d.handle === a);
+    const opt = document.createElement('option');
+    opt.value = a;
+    opt.textContent = '@' + a + ' (' + (item ? item.blogger_score : '?') + ')';
+    sel.appendChild(opt);
+  });
+}
+
+function applyFilters() {
+  const author = document.getElementById('filterAuthor').value;
+  const media = document.getElementById('filterMedia').value;
+  const cat = document.getElementById('filterCat').value;
+  const lang = document.getElementById('filterLang').value;
+  const minLikes = parseInt(document.getElementById('filterLikes').value) || 0;
+  const search = document.getElementById('filterSearch').value.toLowerCase();
+  const sort = document.getElementById('sortBy').value;
+
+  filtered = allData.filter(function(d) {
+    if (author && d.handle !== author) return false;
+    if (media === 'video' && !d.has_video) return false;
+    if (media === 'photo' && !d.has_photo) return false;
+    if (media === 'text' && (d.has_video || d.has_photo)) return false;
+    if (cat && d.cat !== cat) return false;
+    if (lang && d.lang !== lang) return false;
+    if (d.likes < minLikes) return false;
+    if (search && d.text.toLowerCase().indexOf(search) === -1) return false;
+    var flag = document.getElementById('filterFlag').value;
+    if (flag === 'tutorial' && !d.is_tutorial) return false;
+    if (flag === 'prompt' && !d.has_prompt) return false;
+    if (flag === 'both' && !(d.is_tutorial && d.has_prompt)) return false;
+    return true;
+  });
+
+  if (sort === 'likes') filtered.sort(function(a,b) { return b.likes - a.likes; });
+  else if (sort === 'date') filtered.sort(function(a,b) { return new Date(b.date) - new Date(a.date); });
+  else if (sort === 'score') filtered.sort(function(a,b) { return b.blogger_score - a.blogger_score || b.likes - a.likes; });
+
+  page = 0;
+  document.getElementById('grid').textContent = '';
+
+  var videoCount = filtered.filter(function(d) { return d.has_video; }).length;
+  var photoCount = filtered.filter(function(d) { return d.has_photo; }).length;
+  var textCount = filtered.filter(function(d) { return !d.has_video && !d.has_photo; }).length;
+  document.getElementById('stats').textContent =
+    filtered.length + ' 条内容 | 视频 ' + videoCount + ' | 图片 ' + photoCount + ' | 纯文字 ' + textCount;
+  loadMore();
+}
+
+function createCard(d, idx) {
+  var card = document.createElement('div');
+  var classes = 'card';
+  if (d.has_video) classes += ' has-video';
+  else if (d.has_photo) classes += ' has-photo';
+  if (d.lang === '中文') classes += ' lang-zh';
+  else if (d.lang === '英语') classes += ' lang-en';
+  else classes += ' lang-ja';
+  if (d.is_tutorial) classes += ' is-tutorial';
+  if (d.has_prompt) classes += ' has-prompt';
+  card.className = classes;
+
+  // Header
+  var header = document.createElement('div');
+  header.className = 'card-header';
+
+  var authorSpan = document.createElement('span');
+  authorSpan.className = 'card-author';
+  authorSpan.textContent = '@' + d.handle;
+
+  var metaDiv = document.createElement('div');
+  metaDiv.className = 'card-meta';
+
+  var badge = document.createElement('span');
+  if (d.has_video) { badge.className = 'type-badge type-video'; badge.textContent = 'VIDEO'; }
+  else if (d.has_photo) { badge.className = 'type-badge type-photo'; badge.textContent = 'PHOTO'; }
+  else { badge.className = 'type-badge type-text'; badge.textContent = 'TEXT'; }
+
+  var likesSpan = document.createElement('span');
+  likesSpan.className = 'likes';
+  likesSpan.textContent = '♥ ' + d.likes.toLocaleString();
+
+  if (d.is_tutorial) {
+    var tbadge = document.createElement('span');
+    tbadge.className = 'type-badge badge-tutorial';
+    tbadge.textContent = '教程';
+    metaDiv.appendChild(tbadge);
+  }
+  if (d.has_prompt) {
+    var pbadge = document.createElement('span');
+    pbadge.className = 'type-badge badge-prompt';
+    pbadge.textContent = '提示词';
+    metaDiv.appendChild(pbadge);
+  }
+  metaDiv.appendChild(badge);
+  metaDiv.appendChild(likesSpan);
+  header.appendChild(authorSpan);
+  header.appendChild(metaDiv);
+  card.appendChild(header);
+
+  // Body
+  var body = document.createElement('div');
+  body.className = 'card-body';
+
+  var textDiv = document.createElement('div');
+  textDiv.className = 'card-text';
+  textDiv.textContent = d.text;
+  body.appendChild(textDiv);
+
+  if (d.text.length > 200) {
+    var expandBtn = document.createElement('button');
+    expandBtn.className = 'expand-btn';
+    expandBtn.textContent = '展开';
+    expandBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      textDiv.classList.toggle('expanded');
+      this.textContent = textDiv.classList.contains('expanded') ? '收起' : '展开';
+    });
+    body.appendChild(expandBtn);
+  }
+  card.appendChild(body);
+
+  // Tags
+  var tagsDiv = document.createElement('div');
+  tagsDiv.className = 'card-tags';
+  d.tags.forEach(function(t) {
+    var tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = t;
+    tagsDiv.appendChild(tag);
+  });
+  card.appendChild(tagsDiv);
+
+  // Footer
+  var footer = document.createElement('div');
+  footer.className = 'card-footer';
+
+  var link = document.createElement('a');
+  link.href = d.url;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = '在 X 上查看 →';
+
+  var scoreSpan = document.createElement('span');
+  scoreSpan.className = 'score';
+  scoreSpan.textContent = d.blogger_score + '分 | ' + d.lang;
+
+  footer.appendChild(link);
+  footer.appendChild(scoreSpan);
+  card.appendChild(footer);
+
+  return card;
+}
+
+function loadMore() {
+  var grid = document.getElementById('grid');
+  var start = page * PAGE_SIZE;
+  var end = Math.min(start + PAGE_SIZE, filtered.length);
+
+  if (start >= filtered.length) {
+    document.getElementById('loadMore').style.display = 'none';
+    if (filtered.length === 0) {
+      var empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = '没有匹配的内容';
+      grid.appendChild(empty);
+    }
+    return;
+  }
+
+  for (var i = start; i < end; i++) {
+    grid.appendChild(createCard(filtered[i], i));
+  }
+
+  page++;
+  document.getElementById('loadMore').style.display = end >= filtered.length ? 'none' : 'block';
+}
+
+// Bind filter events
+['filterAuthor','filterMedia','filterCat','filterLang','filterLikes','filterSearch','filterFlag','sortBy'].forEach(function(id) {
+  var el = document.getElementById(id);
+  el.addEventListener('change', applyFilters);
+  el.addEventListener('input', function() {
+    clearTimeout(window._searchTimer);
+    window._searchTimer = setTimeout(applyFilters, 300);
+  });
+});
+</script>
+</body>
+</html>

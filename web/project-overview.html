@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 视频图文自媒体项目全览</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, 'Segoe UI', sans-serif; background:#0a0a0a; color:#d4d4d4; line-height:1.6; }
+
+.container { max-width:960px; margin:0 auto; padding:30px 20px 60px; }
+
+h1 { font-size:28px; color:#fff; margin-bottom:8px; }
+.subtitle { color:#666; font-size:14px; margin-bottom:40px; }
+
+h2 {
+  font-size:20px; color:#fff; margin:40px 0 16px;
+  padding-bottom:8px; border-bottom:1px solid #2a2a2a;
+}
+h2 .phase-num {
+  display:inline-block; background:#6366f1; color:#fff; font-size:12px;
+  padding:2px 8px; border-radius:4px; margin-right:8px; vertical-align:middle;
+}
+
+h3 { font-size:15px; color:#a78bfa; margin:20px 0 8px; }
+
+table { width:100%; border-collapse:collapse; margin:12px 0 20px; font-size:13px; }
+th { background:#1a1a1a; color:#888; text-align:left; padding:8px 10px; font-weight:600; border-bottom:1px solid #333; }
+td { padding:8px 10px; border-bottom:1px solid #1e1e1e; vertical-align:top; }
+tr:hover td { background:#111; }
+
+.tag {
+  display:inline-block; font-size:10px; padding:2px 6px; border-radius:3px;
+  margin:1px 2px; background:#222; color:#888;
+}
+.tag-skill { background:#6366f122; color:#6366f1; }
+.tag-cron { background:#f59e0b22; color:#f59e0b; }
+.tag-manual { background:#10b98122; color:#10b981; }
+.tag-vault { background:#a78bfa22; color:#a78bfa; }
+
+.stat-grid {
+  display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));
+  gap:12px; margin:16px 0 30px;
+}
+.stat-card {
+  background:#161616; border:1px solid #2a2a2a; border-radius:10px;
+  padding:16px; text-align:center;
+}
+.stat-num { font-size:28px; font-weight:700; color:#6366f1; }
+.stat-label { font-size:12px; color:#888; margin-top:4px; }
+
+.flow-box {
+  background:#161616; border:1px solid #2a2a2a; border-radius:10px;
+  padding:16px; margin:12px 0; font-family:monospace; font-size:12px;
+  color:#a78bfa; white-space:pre-wrap; line-height:1.8;
+}
+
+.timeline {
+  border-left:2px solid #333; margin:16px 0 24px 16px; padding-left:20px;
+}
+.timeline-item {
+  position:relative; margin-bottom:20px;
+}
+.timeline-item::before {
+  content:''; position:absolute; left:-26px; top:6px;
+  width:10px; height:10px; border-radius:50%; background:#6366f1;
+}
+.timeline-item .time { font-size:11px; color:#666; }
+.timeline-item .desc { font-size:13px; color:#ccc; }
+.timeline-item .output { font-size:12px; color:#888; margin-top:2px; }
+
+.cron-schedule {
+  display:flex; gap:12px; margin:12px 0;
+}
+.cron-card {
+  flex:1; background:#161616; border:1px solid #2a2a2a; border-radius:10px;
+  padding:14px; text-align:center;
+}
+.cron-time { font-size:22px; font-weight:700; color:#f59e0b; }
+.cron-name { font-size:12px; color:#aaa; margin-top:4px; }
+.cron-desc { font-size:11px; color:#666; margin-top:4px; }
+
+.knowledge-grid {
+  display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; margin:12px 0;
+}
+.kg-card {
+  background:#161616; border:1px solid #2a2a2a; border-radius:8px;
+  padding:10px; text-align:center;
+}
+.kg-type { font-size:16px; font-weight:700; }
+.kg-type-con { color:#3b82f6; }
+.kg-type-opi { color:#8b5cf6; }
+.kg-type-qst { color:#ef4444; }
+.kg-type-sol { color:#10b981; }
+.kg-type-cas { color:#f59e0b; }
+.kg-count { font-size:22px; font-weight:700; color:#fff; }
+.kg-label { font-size:10px; color:#888; }
+
+.nav { position:fixed; top:0; left:0; right:0; background:#0a0a0aee; backdrop-filter:blur(10px); z-index:100; border-bottom:1px solid #222; padding:8px 20px; }
+.nav-inner { max-width:960px; margin:0 auto; display:flex; gap:12px; overflow-x:auto; }
+.nav a { color:#888; text-decoration:none; font-size:12px; white-space:nowrap; padding:4px 8px; border-radius:4px; }
+.nav a:hover { color:#fff; background:#222; }
+</style>
+</head>
+<body>
+
+<div class="nav"><div class="nav-inner">
+  <a href="#stats">数据概览</a>
+  <a href="#phase1">搜集博主</a>
+  <a href="#phase2">评估标准</a>
+  <a href="#phase3">博主分析</a>
+  <a href="#phase5">灵感库</a>
+  <a href="#phase6">内容创作</a>
+  <a href="#phase7">视频API</a>
+  <a href="#phase9">定时任务</a>
+  <a href="#phase10">知识图谱</a>
+  <a href="#skills">Skill</a>
+</div></div>
+
+<div class="container" style="padding-top:60px;">
+
+<h1>AI 视频图文自媒体项目全览</h1>
+<p class="subtitle">从搜集博主到知识图谱 — 完整流程与系统架构</p>
+
+<!-- Stats -->
+<div id="stats" class="stat-grid">
+  <div class="stat-card"><div class="stat-num">26</div><div class="stat-label">分析过的博主</div></div>
+  <div class="stat-card"><div class="stat-num">206</div><div class="stat-label">X 书签</div></div>
+  <div class="stat-card"><div class="stat-num">3000+</div><div class="stat-label">推文数据</div></div>
+  <div class="stat-card"><div class="stat-num">29</div><div class="stat-label">知识图谱节点</div></div>
+  <div class="stat-card"><div class="stat-num">5</div><div class="stat-label">自建 Skill</div></div>
+  <div class="stat-card"><div class="stat-num">3</div><div class="stat-label">定时任务</div></div>
+  <div class="stat-card"><div class="stat-num">80+</div><div class="stat-label">Vault 文件</div></div>
+  <div class="stat-card"><div class="stat-num">10+</div><div class="stat-label">生成的视频</div></div>
+</div>
+
+<!-- Phase 1 -->
+<h2 id="phase1"><span class="phase-num">P1</span>搜集博主</h2>
+
+<table>
+  <tr><th>步骤</th><th>方法</th><th>产出</th></tr>
+  <tr><td>书签挖掘</td><td>从 your_account 账号读取 135 条 X 书签，按关键词筛选</td><td>12 个候选博主</td></tr>
+  <tr><td>用户指定</td><td>直接给名字：MrLarus、AI_GIRL_DESIGN、AIWarper 等</td><td>补充核心博主</td></tr>
+  <tr><td>关注列表挖掘</td><td>拉取 AIWarper 的 following，筛选 AI 相关</td><td>16 个英语区候选</td></tr>
+  <tr><td>互动圈发现</td><td>分析转发/@提及，交叉发现</td><td>第二轮备选名单</td></tr>
+  <tr><td>搭建工具</td><td>开发 x-prompt-extractor（fetch_prompts.py）</td><td><span class="tag tag-skill">Skill</span> 可复用分析工具</td></tr>
+</table>
+
+<!-- Phase 2 -->
+<h2 id="phase2"><span class="phase-num">P2</span>设定评估标准</h2>
+
+<h3>严格区分三类</h3>
+<table>
+  <tr><th>类型</th><th>标准</th><th>入选数</th></tr>
+  <tr><td style="color:#6366f1;font-weight:600">AI 图文创作者</td><td>自己做图/视频 + 公开分享提示词</td><td>14</td></tr>
+  <tr><td style="color:#f59e0b;font-weight:600">搞钱/变现</td><td>拆解变现路径 + 有具体案例金额</td><td>3</td></tr>
+  <tr><td style="color:#888">工具/教程/资源</td><td>工具评测、教程整理（参考用）</td><td>3</td></tr>
+</table>
+
+<h3>8 维评分体系（每项 1-5 分）</h3>
+<table>
+  <tr><th>维度</th><th>衡量什么</th></tr>
+  <tr><td>提示词透明度</td><td>是否公开完整可复制的提示词</td></tr>
+  <tr><td>技法深度</td><td>是否解释 WHY，分享失败/迭代/AB 测试</td></tr>
+  <tr><td>风格多样性</td><td>覆盖多少种视觉风格</td></tr>
+  <tr><td>商业实用性</td><td>能否直接用于赚钱</td></tr>
+  <tr><td>工具掌握度</td><td>对特定工具的理解深度</td></tr>
+  <tr><td>内容密度</td><td>单位时间有效产出</td></tr>
+  <tr><td>影响力</td><td>粉丝量和互动水平</td></tr>
+  <tr><td>可复制性</td><td>新手能否跟着做出类似效果</td></tr>
+</table>
+
+<!-- Phase 3 -->
+<h2 id="phase3"><span class="phase-num">P3</span>博主分析（14 个图文创作者）</h2>
+
+<table>
+  <tr><th>#</th><th>博主</th><th>综合</th><th>粉丝</th><th>语言</th><th>核心价值</th></tr>
+  <tr><td>1</td><td>@MrLarus</td><td style="color:#10b981;font-weight:700">4.6</td><td>24.8k</td><td>中文</td><td>原创模板最多，需求文档式提示词，商用导向</td></tr>
+  <tr><td>1</td><td>@liyue_ai</td><td style="color:#10b981;font-weight:700">4.6</td><td>30.6k</td><td>中文</td><td>Skill 框架最完善，入门最友好</td></tr>
+  <tr><td>3</td><td>@aimikoda</td><td style="color:#10b981;font-weight:700">4.5</td><td>16.8k</td><td>英语</td><td>分镜系统 + FACS 表情控制，独创最高</td></tr>
+  <tr><td>4</td><td>@op7418</td><td style="color:#3b82f6;font-weight:700">4.3</td><td>152.8k</td><td>中文</td><td>PPT Skill + 视频 Pipeline，产品化思维</td></tr>
+  <tr><td>5</td><td>@Just_sharon7</td><td style="color:#3b82f6;font-weight:700">4.0</td><td>43.7k</td><td>英语</td><td>商业广告视频，变现最清晰</td></tr>
+  <tr><td>6</td><td>@LufzzLiz</td><td style="color:#f59e0b;font-weight:700">3.9</td><td>19k</td><td>中文</td><td>开源 411 个 Prompt + 方法论</td></tr>
+  <tr><td>6</td><td>@AIWarper</td><td style="color:#f59e0b;font-weight:700">3.9</td><td>35.4k</td><td>英语</td><td>多工具 Pipeline + LoRA</td></tr>
+  <tr><td>8</td><td>@AI_GIRL_DESIGN</td><td style="color:#f59e0b;font-weight:700">3.8</td><td>35k</td><td>日语</td><td>写实人像，单条 5028 赞最高</td></tr>
+  <tr><td>9</td><td>@0xbisc</td><td>3.4</td><td>12.2k</td><td>英语</td><td>创意水墨视频</td></tr>
+  <tr><td>9</td><td>@GlitterPixely</td><td>3.4</td><td>9.5k</td><td>英语</td><td>中文分镜，可爱风</td></tr>
+  <tr><td>11</td><td>@chrisfirst</td><td>3.3</td><td>18.8k</td><td>英语</td><td>新工具实验 + 社群</td></tr>
+  <tr><td>12</td><td>@bilawalsidhu</td><td>3.0</td><td>106.4k</td><td>英语</td><td>趋势风向标</td></tr>
+  <tr><td>13</td><td>@PsyopAnime</td><td>2.4</td><td>187.4k</td><td>英语</td><td>病毒传播力顶级</td></tr>
+  <tr><td>13</td><td>@sakaguchi_ymt</td><td>2.4</td><td>2.1k</td><td>日语</td><td>品牌广告</td></tr>
+</table>
+
+<!-- Phase 5 -->
+<h2 id="phase5"><span class="phase-num">P5</span>灵感库 + 每日精选</h2>
+
+<table>
+  <tr><th>产出</th><th>内容</th><th>地址</th></tr>
+  <tr><td>Gallery 全量库</td><td>1264 条推文，可按博主/类型/语言/赞数筛选，教程/提示词标记</td><td>gallery.html</td></tr>
+  <tr><td>Top 10 精选</td><td>每日评分算法选出最值得模仿的 10 条，X embed 显示图片视频</td><td>picks.html（带日期选择器）</td></tr>
+</table>
+
+<!-- Phase 6 -->
+<h2 id="phase6"><span class="phase-num">P6</span>内容创作实战</h2>
+
+<div class="timeline">
+  <div class="timeline-item">
+    <div class="time">第 1 条推文</div>
+    <div class="desc">Forest Rebirth — 分镜 → Seedance 暗黑幻想舞蹈视频</div>
+    <div class="output">用 /dbs-hook 生成钩子："一张黑白草稿能变成什么？"</div>
+  </div>
+  <div class="timeline-item">
+    <div class="time">第 2 条推文</div>
+    <div class="desc">FACS 表情网格 — GPT Image 2 生成 + Veo 3.1 lite 表情动画</div>
+    <div class="output">钩子："30+ facial expressions. One character. One prompt."</div>
+  </div>
+  <div class="timeline-item">
+    <div class="time">第 3 条推文</div>
+    <div class="desc">桂花糖藕 — 角色原型 → 分镜 → Seedance 2.0 舞蹈烹饪视频</div>
+    <div class="output">完整流程：角色图 + 分镜板 + 3 段拼接 15 秒</div>
+  </div>
+</div>
+
+<div class="flow-box">x-viral-creator 工作流：
+Find（灵感库选内容）→ Extract（提取提示词）→ Create（生成视频）→ Hook（/dbs-hook 写钩子）→ Structure（组织线程）→ Publish（复制发帖）</div>
+
+<!-- Phase 7 -->
+<h2 id="phase7"><span class="phase-num">P7</span>视频生成 API 实测</h2>
+
+<table>
+  <tr><th>平台</th><th>模型</th><th>写实度</th><th>审查</th><th>音频</th><th>结论</th></tr>
+  <tr><td>Google</td><td>Veo 3.1 / fast / lite</td><td style="color:#10b981">最高</td><td style="color:#ef4444">严格</td><td>无</td><td>写实首选，穿着保守</td></tr>
+  <tr><td>Grok/xAI</td><td>Imagine Video 1.5</td><td>中等</td><td style="color:#10b981">宽松</td><td style="color:#10b981">有</td><td>宽松+音频</td></tr>
+  <tr><td>OpenAI</td><td>Sora 2 / Pro</td><td>高</td><td style="color:#ef4444">严格</td><td>—</td><td>穿着暴露被拦</td></tr>
+  <tr><td style="color:#f59e0b;font-weight:600">AtlasCloud</td><td style="color:#f59e0b;font-weight:600">Seedance 2.0</td><td style="color:#10b981">高</td><td style="color:#10b981">宽松</td><td>无</td><td style="color:#f59e0b;font-weight:600">最终选择 ✓</td></tr>
+</table>
+
+<!-- Phase 9 -->
+<h2 id="phase9"><span class="phase-num">P9</span>定时任务体系</h2>
+
+<div class="cron-schedule">
+  <div class="cron-card">
+    <div class="cron-time">08:00</div>
+    <div class="cron-name">x-bookmark-sync</div>
+    <div class="cron-desc">2 个 X 账号书签<br>去重 → vault 日报</div>
+  </div>
+  <div class="cron-card">
+    <div class="cron-time">08:30</div>
+    <div class="cron-name">x-daily-picks</div>
+    <div class="cron-desc">14 个图文博主<br>Top 10 → vault + 网页</div>
+  </div>
+  <div class="cron-card">
+    <div class="cron-time">09:00</div>
+    <div class="cron-name">x-invest-daily</div>
+    <div class="cron-desc">6 个投资博主<br>Top 10 → vault</div>
+  </div>
+</div>
+
+<!-- Phase 10 -->
+<h2 id="phase10"><span class="phase-num">P10</span>知识图谱（CON/OPI/QST/SOL/CAS）</h2>
+
+<div class="knowledge-grid">
+  <div class="kg-card">
+    <div class="kg-type kg-type-con">CON</div>
+    <div class="kg-count">5</div>
+    <div class="kg-label">概念 Concept<br>核心定义、术语、框架</div>
+  </div>
+  <div class="kg-card">
+    <div class="kg-type kg-type-opi">OPI</div>
+    <div class="kg-count">5</div>
+    <div class="kg-label">观点 Opinion<br>方法论判断、立场</div>
+  </div>
+  <div class="kg-card">
+    <div class="kg-type kg-type-qst">QST</div>
+    <div class="kg-count">6</div>
+    <div class="kg-label">问题 Question<br>实际遇到的问题</div>
+  </div>
+  <div class="kg-card">
+    <div class="kg-type kg-type-sol">SOL</div>
+    <div class="kg-count">8</div>
+    <div class="kg-label">方案 Solution<br>已验证的解决方案</div>
+  </div>
+  <div class="kg-card">
+    <div class="kg-type kg-type-cas">CAS</div>
+    <div class="kg-count">4</div>
+    <div class="kg-label">案例 Case<br>完整实操复盘</div>
+  </div>
+</div>
+
+<div class="flow-box">知识查询路径：
+遇到 QST（问题）→ 理解 CON（概念）→ 参考 OPI（观点）→ 选择 SOL（方案）→ 看 CAS（案例）</div>
+
+<h3>知识节点列表</h3>
+<table>
+  <tr><th>类型</th><th>节点</th></tr>
+  <tr><td style="color:#3b82f6">CON</td><td>分镜驱动 · FACS表情编码 · 导演语言系统 · 角色参考锚定 · 需求文档式提示词</td></tr>
+  <tr><td style="color:#8b5cf6">OPI</td><td>堆词不如画分镜 · 审查是措辞问题 · AI感可以消除 · 中文分镜语义密度更高 · 视频工具各有分工</td></tr>
+  <tr><td style="color:#ef4444">QST</td><td>角色一致性如何保持 · 如何绕过AI审查 · 如何控制视频节奏 · 如何提升写实度 · 如何做有传播力的推文 · 如何用AI视频赚钱</td></tr>
+  <tr><td style="color:#10b981">SOL</td><td>分镜板工作流 · FACS+Valence-Arousal · 3DCG转写实 · LoRA风格迁移 · 多工具Pipeline · Skill产品化 · UGC广告制作 · 跨平台数据驱动分发</td></tr>
+  <tr><td style="color:#f59e0b">CAS</td><td>Forest Rebirth · FACS表情网格 · 桂花糖藕 · 品牌KV设计</td></tr>
+</table>
+
+<!-- Skills -->
+<h2 id="skills"><span class="phase-num">SK</span>Skill 总览</h2>
+
+<table>
+  <tr><th>Skill</th><th>功能</th><th>触发</th></tr>
+  <tr>
+    <td>x-prompt-extractor</td>
+    <td>分析新博主提示词方法论</td>
+    <td><span class="tag tag-manual">手动</span></td>
+  </tr>
+  <tr>
+    <td>x-viral-creator</td>
+    <td>从灵感到发帖 6 步工作流</td>
+    <td><span class="tag tag-manual">手动</span></td>
+  </tr>
+  <tr>
+    <td>x-bookmark-sync</td>
+    <td>2 账号书签同步 + 去重 + 日报</td>
+    <td><span class="tag tag-cron">每日 08:00</span></td>
+  </tr>
+  <tr>
+    <td>x-daily-picks</td>
+    <td>14 个图文博主 → Top 10</td>
+    <td><span class="tag tag-cron">每日 08:30</span></td>
+  </tr>
+  <tr>
+    <td>x-invest-daily</td>
+    <td>6 个投资博主 → Top 10</td>
+    <td><span class="tag tag-cron">每日 09:00</span></td>
+  </tr>
+  <tr>
+    <td>dbskill（21 个）</td>
+    <td>dontbesilent 商业诊断全套</td>
+    <td><span class="tag tag-manual">手动</span></td>
+  </tr>
+</table>
+
+<h3>Vault 文件结构</h3>
+<div class="flow-box">参考资料/
+├── AI图文博主/              14 个博主文件夹 + 主列表
+├── AI图文知识图谱/           29 个 CON/OPI/QST/SOL/CAS 节点
+├── 投资博主/                6 个博主文件夹 + 主列表
+├── 书签日报/                每日自动生成
+├── 图文每日精选/             每日自动生成
+├── 投资每日精选/             每日自动生成
+├── X书签 - 总览与索引.md     206 条书签汇总
+├── X书签 - 自媒体内容运营.md
+├── X书签 - AI工具与Agent.md
+├── dontbesilent 系列/       9 个方法论文件
+└── 工具/案例/参考文档/       10+ 个深度文章</div>
+
+</div>
+</body>
+</html>
